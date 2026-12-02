@@ -1,0 +1,9 @@
+# Not shipped to pub.dev consumers
+node_modules/
+packages/
+icons/
+.fvm/
+.vscode/
+.github/
+tool/figma_icon_manifest.json
+tool/download_figma_icons.ps1

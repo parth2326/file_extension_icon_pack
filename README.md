@@ -1,0 +1,111 @@
+# File extension icons (Flutter package)
+
+**Open-source, MIT** file type icons by extension for **Flutter**. Add a dependency, use one widget or helper, and get the right SVG for any filename or extension.
+
+## Identifiers
+
+| Kind | Value | Where |
+|------|--------|--------|
+| **pub.dev / Dart package** | `file_extension_icon_pack` | `pubspec.yaml` → `name:` |
+| **Bundle ID / application id** | `com.arpan.fileextentionicon` | Use in **your app** (`AndroidManifest`, Xcode, etc.) — this repo is a **library** and has no app bundle of its own |
+| **Import** | `package:file_extension_icon_pack/file_extension_icon_pack.dart` | Your Flutter code |
+| **Constants** | `kDartPackageName`, `kBundleIdentifier` | Exported from the package |
+
+The pub package name (`file_extension_icon_pack`) is separate from your app bundle id (`com.arpan.fileextentionicon`).
+
+- MIT licensed — use anywhere, commercially or not
+- **Governed by you:** public can use freely; changes only via **Pull Requests** you review ([CONTRIBUTING.md](./CONTRIBUTING.md))
+- SVG assets under `assets/icons/`
+
+## Supported platforms
+
+Works on every Flutter embedder — **no native plugin code**:
+
+| Platform | Supported |
+|----------|-----------|
+| Android | Yes |
+| iOS | Yes |
+| Web | Yes |
+| Windows | Yes |
+| macOS | Yes |
+| Linux | Yes |
+
+APIs use bundled SVG assets and `flutter_svg` only. Check programmatically with `supportedPlatforms` / `isSupportedPlatform()` from this package.
+
+## Install
+
+```yaml
+dependencies:
+  file_extension_icon_pack: ^1.0.0
+```
+
+> Repository: [github.com/parth2326/file_extension_icon_pack](https://github.com/parth2326/file_extension_icon_pack). For local development, use `path` or `git` until the package is on pub.dev.
+
+## Usage
+
+### Widget
+
+```dart
+import 'package:file_extension_icon_pack/file_extension_icon_pack.dart';
+
+FileExtIcon('quarterly-report.xlsx', size: 40);
+FileExtIcon('pdf', size: 24, color: Colors.red);
+```
+
+### Resolve paths and load SVG
+
+```dart
+iconAssetKey('photo.png'); // packages/file_extension_icon_pack/assets/icons/...
+
+final svg = await loadIconSvg('report.pdf');
+final dataUrl = await loadIconDataUrl('report.pdf');
+
+resolveIconId('archive.tar.gz'); // gz → archive
+```
+
+### Lists
+
+```dart
+listSupportedExtensions();
+listIconIds();
+```
+
+## API
+
+| API | Description |
+|-----|-------------|
+| `FileExtIcon(name, …)` | Widget showing the icon |
+| `resolveIconId(name)` | Icon id without loading assets |
+| `iconAssetKey(name)` | Flutter asset key |
+| `loadIconSvg` / `loadIconDataUrl` | Load asset content |
+| `normalizeExtension(input)` | `foo.bar.pdf` → `pdf` |
+| `extensionToIcon` | Extension → icon id map |
+
+## Publish to pub.dev
+
+See [PUBLISHING.md](./PUBLISHING.md).
+
+## Icons (Figma)
+
+File-type artwork is sourced from the **Extension Icon pack** in [Teamlocus Tank (Figma)](https://www.figma.com/design/IpO8Uu3xfjwsn1a3m6BdnD/Teamlocus-Tank?node-id=260-6862). To download all ~120 SVGs into `assets/icons/`, see [tool/FIGMA.md](./tool/FIGMA.md).
+
+## Development
+
+This project uses [FVM](https://fvm.app) (see `.fvmrc`).
+
+```bash
+fvm flutter pub get
+fvm flutter analyze
+fvm flutter test
+```
+
+## Governance summary
+
+| Who | Can use | Can change the repo | Can publish |
+|-----|---------|---------------------|-------------|
+| Public | Yes (MIT) | No — PR only | No |
+| Maintainer (you) | Yes | Merge/reject PRs | Yes (pub.dev) |
+
+## License
+
+MIT — see [LICENSE](./LICENSE).

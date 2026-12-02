@@ -1,0 +1,40 @@
+name: file_extension_icon_pack
+description: Open-source file type icons by extension for Flutter — MIT licensed SVG assets and helpers.
+version: 1.0.0
+homepage: https://github.com/parth2326/file_extension_icon_pack
+repository: https://github.com/parth2326/file_extension_icon_pack
+issue_tracker: https://github.com/parth2326/file_extension_icon_pack/issues
+
+license: MIT
+
+topics:
+  - icons
+  - files
+  - svg
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+
+# Pure Dart + assets — no federated plugin / no native code.
+platforms:
+  android:
+  ios:
+  web:
+  windows:
+  macos:
+  linux:
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_svg: ^2.0.17
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  assets:
+    - assets/icons/

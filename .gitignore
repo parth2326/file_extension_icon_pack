@@ -1,0 +1,23 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+.pub/
+build/
+pubspec.lock
+*.iml
+.idea/
+
+# Misc
+*.log
+.DS_Store
+.env
+.env.*
+
+# FVM Version Cache
+.fvm/
+
+# Legacy / local-only (not part of the Flutter package)
+node_modules/
+dist/
+packages/
+/icons/
