@@ -19,5 +19,6 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - run: dart run tool/verify_pub_publish_assets.dart
       - run: flutter analyze
       - run: flutter test

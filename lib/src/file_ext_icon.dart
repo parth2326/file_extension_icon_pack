@@ -1,8 +1,7 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'file_ext_icons_base.dart';
-import 'icon_ids.dart';
+import 'icon_asset_widget.dart';
 import 'parse.dart';
 
 /// Displays the file-type SVG for a filename or extension (e.g. `report.pdf` or `pdf`).
@@ -44,41 +43,21 @@ class FileExtIcon extends StatelessWidget {
   /// Alignment within the layout bounds.
   final AlignmentGeometry alignment;
 
-  String get _lookupInput => filenameForIconResolution(
-        name: name,
-        path: path,
-        extension: extension,
-      );
-
   @override
   Widget build(BuildContext context) {
-    final assetPath = iconPackageAssetPath(_lookupInput);
-    final fallbackPath = iconPackageAssetPathForId(defaultIconId);
-    Widget svgPicture(String path) {
-      return SvgPicture.asset(
-        path,
-        package: kPackageName,
-        width: size,
-        height: size,
-        fit: fit,
-        alignment: alignment,
-        semanticsLabel: semanticsLabel,
-        colorFilter: color == null
-            ? null
-            : ColorFilter.mode(color!, BlendMode.srcIn),
-        errorBuilder: (context, error, stackTrace) {
-          if (path == fallbackPath) {
-            return SizedBox(width: size, height: size);
-          }
-          return svgPicture(fallbackPath);
-        },
-      );
-    }
-
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Center(child: svgPicture(assetPath)),
+    final lookup = filenameForIconResolution(
+      name: name,
+      path: path,
+      extension: extension,
+    );
+    return IconAssetSvg(
+      assetKey: iconAssetKey(lookup),
+      fallbackAssetKey: iconAssetKeyForId(defaultIconId),
+      size: size,
+      fit: fit,
+      alignment: alignment,
+      semanticsLabel: semanticsLabel,
+      color: color,
     );
   }
 }

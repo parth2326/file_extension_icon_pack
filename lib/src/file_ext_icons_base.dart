@@ -112,12 +112,25 @@ Future<String> loadIconSvg(String extensionOrFilename) {
 }
 
 /// Loads raw SVG markup for [iconId].
+///
+/// Uses the full `packages/...` asset key so loading works on macOS and all
+/// Flutter desktop/mobile targets when this library is a dependency.
 Future<String> loadIconSvgForId(String iconId) async {
   final key = iconAssetKeyForId(iconId);
   try {
     return await rootBundle.loadString(key);
   } catch (_) {
     return rootBundle.loadString(iconAssetKeyForId(defaultIconId));
+  }
+}
+
+/// Returns whether [assetKey] exists in the current asset bundle (for debugging).
+Future<bool> iconAssetExists(String assetKey) async {
+  try {
+    await rootBundle.load(assetKey);
+    return true;
+  } catch (_) {
+    return false;
   }
 }
 

@@ -1,4 +1,9 @@
-# Not shipped to pub.dev consumers
+# Files excluded from the pub.dev tarball only (not from Git).
+#
+# IMPORTANT: Never add icons/, assets/, assets/icons/, or *.svg here.
+# A pattern like "icons/" also excludes assets/icons/ and causes empty
+# icon packs on pub.dev (macOS, iOS, Android, web, Windows, Linux).
+
 node_modules/
 packages/
 .fvm/

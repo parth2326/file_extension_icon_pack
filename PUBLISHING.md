@@ -21,6 +21,18 @@ dart pub publish --dry-run
 
 Fix analyzer issues, missing files, or oversized assets reported by `--dry-run`.
 
+**Verify icons are in the archive** (required — empty `assets/icons/` breaks every platform):
+
+```bash
+dart run tool/verify_pub_publish_assets.dart
+flutter pub publish --dry-run
+```
+
+In the dry-run listing, you must see many files under `assets/icons/*.svg` (124+).  
+Never add `icons/`, `assets/`, or `*.svg` to `.pubignore` (that pattern also matches `assets/icons/`).
+
+Consumers should use **1.0.5+** on pub.dev; older releases may have shipped without SVG assets.
+
 ## Publish
 
 ```bash

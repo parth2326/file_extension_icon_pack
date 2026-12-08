@@ -32,12 +32,42 @@ Works on every Flutter embedder — **no native plugin code**:
 
 APIs use bundled SVG assets and `flutter_svg` only. Check programmatically with `supportedPlatforms` / `isSupportedPlatform()` from this package.
 
+### macOS (desktop)
+
+1. Enable macOS on your **app** (not just this package):
+
+   ```bash
+   flutter config --enable-macos-desktop
+   flutter create --platforms=macos .
+   ```
+
+2. After adding this dependency, run:
+
+   ```bash
+   flutter pub get
+   flutter clean
+   flutter run -d macos
+   ```
+
+3. Icons load via full `packages/file_extension_icon_pack/...` asset keys (same as iOS/Android/Windows).
+
+4. If you also use **file_picker** for uploads, add to `macos/Runner/DebugProfile.entitlements` and `Release.entitlements`:
+
+   ```xml
+   <key>com.apple.security.files.user-selected.read-only</key>
+   <true/>
+   ```
+
+   Without that, the picker may say it is not supported on macOS (that message comes from the picker plugin, not from this icon package).
+
 ## Install
 
 ```yaml
 dependencies:
-  file_extension_icon_pack: ^1.0.0
+  file_extension_icon_pack: ^1.0.5
 ```
+
+> **pub.dev:** Use **1.0.5 or newer**. Older versions (before proper asset bundling) may install with an empty `assets/icons/` folder and show missing icons on macOS and other platforms.
 
 > Repository: [github.com/parth2326/file_extension_icon_pack](https://github.com/parth2326/file_extension_icon_pack). For local development, use `path` or `git` until the package is on pub.dev.
 

@@ -20,4 +20,10 @@ pubspec.lock
 node_modules/
 dist/
 packages/
+# Only the OLD root icons/ folder — never use bare "icons/" (it ignores assets/icons/).
 /icons/
+
+# Always publish bundled SVGs to pub.dev
+!/assets/
+!/assets/icons/
+!/assets/icons/**
