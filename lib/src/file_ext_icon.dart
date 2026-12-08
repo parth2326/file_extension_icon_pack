@@ -54,30 +54,31 @@ class FileExtIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final assetPath = iconPackageAssetPath(_lookupInput);
     final fallbackPath = iconPackageAssetPathForId(defaultIconId);
+    Widget svgPicture(String path) {
+      return SvgPicture.asset(
+        path,
+        package: kPackageName,
+        width: size,
+        height: size,
+        fit: fit,
+        alignment: alignment,
+        semanticsLabel: semanticsLabel,
+        colorFilter: color == null
+            ? null
+            : ColorFilter.mode(color!, BlendMode.srcIn),
+        errorBuilder: (context, error, stackTrace) {
+          if (path == fallbackPath) {
+            return SizedBox(width: size, height: size);
+          }
+          return svgPicture(fallbackPath);
+        },
+      );
+    }
 
-    return SvgPicture.asset(
-      assetPath,
-      package: kPackageName,
+    return SizedBox(
       width: size,
       height: size,
-      fit: fit,
-      alignment: alignment,
-      semanticsLabel: semanticsLabel,
-      colorFilter:
-          color == null ? null : ColorFilter.mode(color!, BlendMode.srcIn),
-      errorBuilder: (context, error, stackTrace) {
-        if (assetPath == fallbackPath) {
-          return SizedBox(width: size, height: size);
-        }
-        return SvgPicture.asset(
-          fallbackPath,
-          package: kPackageName,
-          width: size,
-          height: size,
-          fit: fit,
-          alignment: alignment,
-        );
-      },
+      child: Center(child: svgPicture(assetPath)),
     );
   }
 }

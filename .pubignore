@@ -1,7 +1,6 @@
 # Not shipped to pub.dev consumers
 node_modules/
 packages/
-icons/
 .fvm/
 .vscode/
 .github/
