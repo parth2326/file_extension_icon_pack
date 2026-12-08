@@ -136,6 +136,31 @@ void main() {
         'assets/icons/pdf.svg',
       );
     });
+
+    test('glyph variant uses the glyph asset directory', () {
+      expect(
+        iconAssetKey('report.pdf', variant: FileExtIconVariant.glyph),
+        'packages/file_extension_icon_pack/assets/glyph/pdf.svg',
+      );
+      expect(
+        iconPackageAssetPath('report.pdf', variant: FileExtIconVariant.glyph),
+        'assets/glyph/pdf.svg',
+      );
+    });
+
+    test('default variant stays on the original icons', () {
+      expect(
+        iconAssetKey('notes.docx'),
+        'packages/file_extension_icon_pack/assets/icons/docx.svg',
+      );
+    });
+
+    test('glyph falls back to the original icon when no glyph exists', () {
+      expect(
+        iconAssetKey('unknown.xyz', variant: FileExtIconVariant.glyph),
+        'packages/file_extension_icon_pack/assets/icons/file.svg',
+      );
+    });
   });
 
   group('FileExtIcon widget', () {
@@ -163,6 +188,21 @@ void main() {
       }
     });
 
+    testWidgets('loads glyph pdf svg when the glyph variant is set', (tester) async {
+      await tester.pumpWidget(
+        const Directionality(
+          textDirection: TextDirection.ltr,
+          child: FileExtIcon(
+            'report.pdf',
+            variant: FileExtIconVariant.glyph,
+            size: 48,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('loads pdf icon via uppercase extension metadata', (tester) async {
       await tester.pumpWidget(
         const Directionality(
@@ -180,6 +220,12 @@ void main() {
       expect(listIconIds(), contains('pdf'));
       expect(listIconIds(), contains('file'));
       expect(listIconIds().length, greaterThanOrEqualTo(6));
+    });
+
+    test('listGlyphIconIds reflects the glyph pack', () {
+      expect(listGlyphIconIds(), contains('pdf'));
+      expect(listGlyphIconIds(), contains('docx'));
+      expect(listGlyphIconIds(), isNot(contains('file')));
     });
 
     test('listSupportedExtensions is sorted', () {

@@ -2,6 +2,8 @@
 
 Icons come from [Teamlocus Tank — Extension Icon pack](https://www.figma.com/design/IpO8Uu3xfjwsn1a3m6BdnD/Teamlocus-Tank?node-id=260-6862) (`node-id=260:6862`).
 
+The glyph variant (`FileExtIconVariant.glyph`) uses [Extension Icon pack 2](https://www.figma.com/design/IpO8Uu3xfjwsn1a3m6BdnD/Teamlocus-Tank?node-id=299-7856) (`node-id=299:7856`), stored separately under `assets/glyph/`. The original pack in `assets/icons/` stays the default.
+
 - **Manifest:** `tool/figma_icon_manifest.json` (124 frames, 122 unique extensions)
 - **Figma file key:** `IpO8Uu3xfjwsn1a3m6BdnD`
 

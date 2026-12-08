@@ -1,3 +1,7 @@
+## Unreleased
+
+- Add a glyph icon variant (`FileExtIconVariant.glyph`) from Extension Icon pack 2. The original icons remain the default.
+
 ## 1.0.5
 
 - Guarantee all SVGs ship on pub.dev: safe `.pubignore` / `.gitignore`, `tool/verify_pub_publish_assets.dart`, CI check.

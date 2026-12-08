@@ -10,22 +10,20 @@ final _canvasBackground = RegExp(
 );
 
 void main() {
-  final dir = Directory('assets/icons');
-  if (!dir.existsSync()) {
-    stderr.writeln('Missing assets/icons');
-    exit(1);
-  }
-
   var changed = 0;
-  for (final file in dir.listSync().whereType<File>()) {
-    if (!file.path.endsWith('.svg')) continue;
-    var text = file.readAsStringSync();
-    final original = text;
-    text = text.replaceAll(_canvasBackground, '\n');
-    if (text != original) {
-      file.writeAsStringSync(text);
-      changed++;
-      stdout.writeln('Stripped background: ${file.uri.pathSegments.last}');
+  for (final path in ['assets/icons', 'assets/glyph']) {
+    final dir = Directory(path);
+    if (!dir.existsSync()) continue;
+    for (final file in dir.listSync().whereType<File>()) {
+      if (!file.path.endsWith('.svg')) continue;
+      var text = file.readAsStringSync();
+      final original = text;
+      text = text.replaceAll(_canvasBackground, '\n');
+      if (text != original) {
+        file.writeAsStringSync(text);
+        changed++;
+        stdout.writeln('Stripped background: $path/${file.uri.pathSegments.last}');
+      }
     }
   }
 

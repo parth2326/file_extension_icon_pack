@@ -15,7 +15,7 @@ The pub package name (`file_extension_icon_pack`) is separate from your app bund
 
 - MIT licensed — use anywhere, commercially or not
 - **Governed by you:** public can use freely; changes only via **Pull Requests** you review ([CONTRIBUTING.md](./CONTRIBUTING.md))
-- SVG assets under `assets/icons/`
+- SVG assets under `assets/icons/` (default) and `assets/glyph/` (glyph variant)
 
 ## Supported platforms
 
@@ -82,6 +82,58 @@ FileExtIcon('quarterly-report.xlsx', size: 40);
 FileExtIcon('pdf', size: 24, color: Colors.red);
 ```
 
+Leave `variant` unset to keep the original icon set.
+
+### Glyph icons
+
+Glyph icons are a second artwork set in `assets/glyph/`. Pass `FileExtIconVariant.glyph` to load them. The same filename or extension still picks the icon; only the artwork changes.
+
+```dart
+FileExtIcon(
+  'report.pdf',
+  variant: FileExtIconVariant.glyph,
+  size: 40,
+);
+
+FileExtIcon('slides.pptx', variant: FileExtIconVariant.glyph);
+```
+
+The load helpers take the same variant:
+
+```dart
+iconAssetKey('photo.png', variant: FileExtIconVariant.glyph);
+// packages/file_extension_icon_pack/assets/glyph/png.svg
+
+iconPackageAssetPath('photo.png', variant: FileExtIconVariant.glyph);
+// assets/glyph/png.svg
+
+final svg = await loadIconSvg(
+  'report.pdf',
+  variant: FileExtIconVariant.glyph,
+);
+final dataUrl = await loadIconDataUrl(
+  'report.pdf',
+  variant: FileExtIconVariant.glyph,
+);
+```
+
+`SvgPicture.asset` uses the relative path plus the package name:
+
+```dart
+SvgPicture.asset(
+  iconPackageAssetPath('report.pdf', variant: FileExtIconVariant.glyph),
+  package: kPackageName,
+  width: 32,
+  height: 32,
+);
+```
+
+If a glyph file is missing for that extension, the widget falls back to the original icon for the same type, then to the generic file icon. Unknown extensions such as `.xyz` use `assets/icons/file.svg`, because the glyph pack has no generic file icon.
+
+```dart
+listGlyphIconIds(); // ids shipped under assets/glyph/
+```
+
 ### Resolve paths and load SVG
 
 ```dart
@@ -98,26 +150,26 @@ resolveIconId('archive.tar.gz'); // gz → archive
 ```dart
 listSupportedExtensions();
 listIconIds();
+listGlyphIconIds();
 ```
 
 ## API
 
 | API | Description |
 |-----|-------------|
-| `FileExtIcon(name, …)` | Widget showing the icon |
+| `FileExtIcon(name, …)` | Widget showing the icon. Default artwork is the original set |
+| `FileExtIconVariant.glyph` | Pass as `variant:` to load glyph icons from `assets/glyph/` |
 | `resolveIconId(name)` | Icon id without loading assets |
-| `iconAssetKey(name)` | Flutter asset key |
-| `loadIconSvg` / `loadIconDataUrl` | Load asset content |
+| `iconAssetKey(name, {variant})` | Flutter asset key. Glyph variant points at `assets/glyph/` |
+| `iconPackageAssetPath(name, {variant})` | Path for `SvgPicture.asset` plus `package: kPackageName` |
+| `loadIconSvg` / `loadIconDataUrl` | Load asset content. Both accept `variant:` |
+| `listGlyphIconIds()` | Glyph icon ids shipped in this package |
 | `normalizeExtension(input)` | `foo.bar.pdf` → `pdf` |
 | `extensionToIcon` | Extension → icon id map |
 
 ## Publish to pub.dev
 
 See [PUBLISHING.md](./PUBLISHING.md).
-
-## Icons (Figma)
-
-File-type artwork is sourced from the **Extension Icon pack** in [Teamlocus Tank (Figma)](https://www.figma.com/design/IpO8Uu3xfjwsn1a3m6BdnD/Teamlocus-Tank?node-id=260-6862). To download all ~120 SVGs into `assets/icons/`, see [tool/FIGMA.md](./tool/FIGMA.md).
 
 ## Development
 

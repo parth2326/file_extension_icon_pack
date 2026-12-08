@@ -25,6 +25,22 @@ void main() {
     }
   }
 
+  final glyphDir = Directory('assets/glyph');
+  if (!glyphDir.existsSync()) {
+    errors.add('Missing directory assets/glyph/');
+  } else {
+    final glyphSvgs = glyphDir
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.svg'))
+        .length;
+    if (glyphSvgs < _minSvgCount) {
+      errors.add(
+        'Expected at least $_minSvgCount SVG files in assets/glyph/, found $glyphSvgs.',
+      );
+    }
+  }
+
   _checkIgnoreFile('.pubignore', errors);
   _checkIgnoreFile('.gitignore', errors);
 

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'file_ext_icons_base.dart';
 import 'icon_asset_widget.dart';
+import 'icon_variant.dart';
 import 'parse.dart';
 
 /// Displays the file-type SVG for a filename or extension (e.g. `report.pdf` or `pdf`).
@@ -12,6 +13,7 @@ class FileExtIcon extends StatelessWidget {
     super.key,
     this.path,
     this.extension,
+    this.variant = FileExtIconVariant.standard,
     this.size = 32,
     this.semanticsLabel,
     this.color,
@@ -27,6 +29,10 @@ class FileExtIcon extends StatelessWidget {
 
   /// Optional dot-less extension when only type is known (case-insensitive).
   final String? extension;
+
+  /// Artwork set. [FileExtIconVariant.standard] is the original pack.
+  /// [FileExtIconVariant.glyph] loads the glyph icons.
+  final FileExtIconVariant variant;
 
   /// Width and height of the icon.
   final double size;
@@ -50,9 +56,12 @@ class FileExtIcon extends StatelessWidget {
       path: path,
       extension: extension,
     );
+    final iconId = resolveIconId(lookup);
     return IconAssetSvg(
-      assetKey: iconAssetKey(lookup),
-      fallbackAssetKey: iconAssetKeyForId(defaultIconId),
+      assetKey: iconAssetKeyForId(iconId, variant: variant),
+      fallbackAssetKey: variant == FileExtIconVariant.glyph
+          ? iconAssetKeyForId(iconId)
+          : iconAssetKeyForId(defaultIconId),
       size: size,
       fit: fit,
       alignment: alignment,

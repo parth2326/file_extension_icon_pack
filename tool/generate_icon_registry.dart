@@ -73,15 +73,8 @@ void main() {
     extensionToAsset.putIfAbsent(e.key, () => e.value);
   }
 
-  final iconsDir = Directory('assets/icons');
-  final onDisk = iconsDir.existsSync()
-      ? iconsDir
-          .listSync()
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.svg'))
-          .map((f) => f.uri.pathSegments.last.replaceAll('.svg', ''))
-          .toSet()
-      : <String>{};
+  final onDisk = _svgIds(Directory('assets/icons'));
+  final glyphIds = _svgIds(Directory('assets/glyph'));
 
   // Only list assets that exist on disk so runtime resolution matches bundles.
   final ids = onDisk.toList()..sort();
@@ -89,17 +82,30 @@ void main() {
     ids.insert(0, 'file');
   }
 
-  File('lib/src/icon_ids.dart').writeAsStringSync(_iconIdsFile(ids));
+  File('lib/src/icon_ids.dart').writeAsStringSync(
+    _iconIdsFile(ids, glyphIds.toList()..sort()),
+  );
   File('lib/src/extension_map.dart')
       .writeAsStringSync(_extensionMapFile(extensionToAsset));
 
   stdout.writeln(
-    'Wrote ${ids.length} icon ids, ${extensionToAsset.length} extensions.',
+    'Wrote ${ids.length} icon ids, ${glyphIds.length} glyph ids, ${extensionToAsset.length} extensions.',
   );
 }
 
-String _iconIdsFile(List<String> ids) {
+Set<String> _svgIds(Directory dir) {
+  if (!dir.existsSync()) return {};
+  return dir
+      .listSync()
+      .whereType<File>()
+      .where((f) => f.path.endsWith('.svg'))
+      .map((f) => f.uri.pathSegments.last.replaceAll('.svg', ''))
+      .toSet();
+}
+
+String _iconIdsFile(List<String> ids, List<String> glyphIds) {
   final body = ids.map((id) => "  '$id',").join('\n');
+  final glyphBody = glyphIds.map((id) => "  '$id',").join('\n');
   return '''
 /// SVG icon ids shipped under [kIconsAssetDirectory].
 /// Generated from Figma — see [tool/figma_icon_manifest.json].
@@ -107,11 +113,20 @@ const List<String> kIconIds = [
 $body
 ];
 
+/// Glyph icon ids shipped under [kGlyphIconsAssetDirectory].
+/// Generated from Figma Extension Icon pack 2.
+const List<String> kGlyphIconIds = [
+$glyphBody
+];
+
 /// Package name as declared in [pubspec.yaml].
 const String kPackageName = 'file_extension_icon_pack';
 
 /// Asset directory relative to the package root (see `pubspec.yaml` `flutter.assets`).
 const String kIconsAssetDirectory = 'assets/icons';
+
+/// Glyph icon directory, used when the glyph variant is selected.
+const String kGlyphIconsAssetDirectory = 'assets/glyph';
 ''';
 }
 

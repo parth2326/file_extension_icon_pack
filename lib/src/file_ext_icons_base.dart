@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'extension_map.dart';
 import 'icon_fallback.dart';
 import 'icon_ids.dart';
+import 'icon_variant.dart';
 import 'parse.dart';
 
 /// Icon id used when no extension matches or the asset is missing.
@@ -54,22 +55,34 @@ String iconAssetKeyFrom({
   String name = '',
   String? path,
   String? extension,
+  FileExtIconVariant variant = FileExtIconVariant.standard,
 }) {
   return iconAssetKeyForId(
     resolveIconIdFrom(name: name, path: path, extension: extension),
+    variant: variant,
   );
 }
 
 /// Full Flutter asset key for the icon (use with [RootBundle.loadString]).
-String iconAssetKey(String extensionOrFilename) {
+String iconAssetKey(
+  String extensionOrFilename, {
+  FileExtIconVariant variant = FileExtIconVariant.standard,
+}) {
   final iconId = resolveIconId(extensionOrFilename);
-  return iconAssetKeyForId(iconId);
+  return iconAssetKeyForId(iconId, variant: variant);
 }
 
 /// Full asset key for a specific [iconId] (for [RootBundle]).
-String iconAssetKeyForId(String iconId) {
+///
+/// [FileExtIconVariant.glyph] uses `assets/glyph/` when that id is shipped
+/// there. Otherwise the original icon in `assets/icons/` is used.
+String iconAssetKeyForId(
+  String iconId, {
+  FileExtIconVariant variant = FileExtIconVariant.standard,
+}) {
   final id = resolveBundledIconId(iconId);
-  return 'packages/$kPackageName/$kIconsAssetDirectory/$id.svg';
+  final directory = _directoryFor(id, variant);
+  return 'packages/$kPackageName/$directory/$id.svg';
 }
 
 /// Relative asset path from [name], [path], and/or [extension].
@@ -77,22 +90,46 @@ String iconPackageAssetPathFrom({
   String name = '',
   String? path,
   String? extension,
+  FileExtIconVariant variant = FileExtIconVariant.standard,
 }) {
   return iconPackageAssetPathForId(
     resolveIconIdFrom(name: name, path: path, extension: extension),
+    variant: variant,
   );
 }
 
 /// Path relative to this package root (use with `SvgPicture.asset` and [kPackageName]).
-String iconPackageAssetPath(String extensionOrFilename) {
+String iconPackageAssetPath(
+  String extensionOrFilename, {
+  FileExtIconVariant variant = FileExtIconVariant.standard,
+}) {
   final iconId = resolveIconId(extensionOrFilename);
-  return iconPackageAssetPathForId(iconId);
+  return iconPackageAssetPathForId(iconId, variant: variant);
 }
 
 /// Relative asset path for a specific [iconId] (for `SvgPicture.asset` + `package:`).
-String iconPackageAssetPathForId(String iconId) {
+String iconPackageAssetPathForId(
+  String iconId, {
+  FileExtIconVariant variant = FileExtIconVariant.standard,
+}) {
   final id = resolveBundledIconId(iconId);
-  return '$kIconsAssetDirectory/$id.svg';
+  final directory = _directoryFor(id, variant);
+  return '$directory/$id.svg';
+}
+
+String _directoryFor(String iconId, FileExtIconVariant variant) {
+  if (variant == FileExtIconVariant.glyph && _hasGlyph(iconId)) {
+    return kGlyphIconsAssetDirectory;
+  }
+  return kIconsAssetDirectory;
+}
+
+bool _hasGlyph(String iconId) {
+  final key = iconId.toLowerCase();
+  for (final id in kGlyphIconIds) {
+    if (id.toLowerCase() == key) return true;
+  }
+  return false;
 }
 
 /// Loads raw SVG markup from [name], [path], and/or [extension].
@@ -100,28 +137,49 @@ Future<String> loadIconSvgFrom({
   String name = '',
   String? path,
   String? extension,
+  FileExtIconVariant variant = FileExtIconVariant.standard,
 }) {
   return loadIconSvgForId(
     resolveIconIdFrom(name: name, path: path, extension: extension),
+    variant: variant,
   );
 }
 
 /// Loads raw SVG markup for [extensionOrFilename].
-Future<String> loadIconSvg(String extensionOrFilename) {
-  return loadIconSvgForId(resolveIconId(extensionOrFilename));
+Future<String> loadIconSvg(
+  String extensionOrFilename, {
+  FileExtIconVariant variant = FileExtIconVariant.standard,
+}) {
+  return loadIconSvgForId(
+    resolveIconId(extensionOrFilename),
+    variant: variant,
+  );
 }
 
 /// Loads raw SVG markup for [iconId].
 ///
 /// Uses the full `packages/...` asset key so loading works on macOS and all
 /// Flutter desktop/mobile targets when this library is a dependency.
-Future<String> loadIconSvgForId(String iconId) async {
-  final key = iconAssetKeyForId(iconId);
-  try {
-    return await rootBundle.loadString(key);
-  } catch (_) {
-    return rootBundle.loadString(iconAssetKeyForId(defaultIconId));
+///
+/// Glyph loads fall back to the original icon for the same id, then to the
+/// generic file icon.
+Future<String> loadIconSvgForId(
+  String iconId, {
+  FileExtIconVariant variant = FileExtIconVariant.standard,
+}) async {
+  final resolved = resolveBundledIconId(iconId);
+  final keys = <String>[
+    iconAssetKeyForId(resolved, variant: variant),
+    if (variant == FileExtIconVariant.glyph)
+      iconAssetKeyForId(resolved, variant: FileExtIconVariant.standard),
+    iconAssetKeyForId(defaultIconId),
+  ];
+  for (final key in keys.toSet()) {
+    try {
+      return await rootBundle.loadString(key);
+    } catch (_) {}
   }
+  return rootBundle.loadString(iconAssetKeyForId(defaultIconId));
 }
 
 /// Returns whether [assetKey] exists in the current asset bundle (for debugging).
@@ -135,8 +193,11 @@ Future<bool> iconAssetExists(String assetKey) async {
 }
 
 /// Returns a `data:image/svg+xml;base64,...` URL for [extensionOrFilename].
-Future<String> loadIconDataUrl(String extensionOrFilename) async {
-  final svg = await loadIconSvg(extensionOrFilename);
+Future<String> loadIconDataUrl(
+  String extensionOrFilename, {
+  FileExtIconVariant variant = FileExtIconVariant.standard,
+}) async {
+  final svg = await loadIconSvg(extensionOrFilename, variant: variant);
   final base64 = base64Encode(utf8.encode(svg));
   return 'data:image/svg+xml;base64,$base64';
 }
@@ -148,3 +209,6 @@ List<String> listSupportedExtensions() {
 
 /// Icon asset ids available in this package.
 List<String> listIconIds() => List<String>.from(kIconIds)..sort();
+
+/// Glyph icon asset ids shipped under [kGlyphIconsAssetDirectory].
+List<String> listGlyphIconIds() => List<String>.from(kGlyphIconIds)..sort();

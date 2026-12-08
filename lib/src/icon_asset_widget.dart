@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'file_ext_icons_base.dart';
+import 'icon_variant.dart';
 import 'parse.dart';
 
 /// Loads a package SVG by full asset key (works on macOS, iOS, Android, web, Windows, Linux).
@@ -113,6 +114,7 @@ String iconLookupAssetKey({
   required String name,
   String? path,
   String? extension,
+  FileExtIconVariant variant = FileExtIconVariant.standard,
 }) {
   return iconAssetKey(
     filenameForIconResolution(
@@ -120,5 +122,6 @@ String iconLookupAssetKey({
       path: path,
       extension: extension,
     ),
+    variant: variant,
   );
 }
