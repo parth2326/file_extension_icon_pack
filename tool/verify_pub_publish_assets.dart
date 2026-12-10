@@ -62,8 +62,14 @@ void main() {
       .whereType<File>()
       .where((f) => f.path.endsWith('.svg'))
       .length;
+  final glyphCount = glyphDir
+      .listSync()
+      .whereType<File>()
+      .where((f) => f.path.endsWith('.svg'))
+      .length;
   stdout.writeln(
-    'OK: $count SVG(s) in assets/icons/; ignore rules safe for pub publish.',
+    'OK: $count SVG(s) in assets/icons/, $glyphCount in assets/glyph/; '
+    'ignore rules safe for pub publish.',
   );
 }
 

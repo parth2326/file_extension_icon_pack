@@ -1,6 +1,6 @@
 # Files excluded from the pub.dev tarball only (not from Git).
 #
-# IMPORTANT: Never add icons/, assets/, assets/icons/, or *.svg here.
+# IMPORTANT: Never add icons/, assets/, assets/icons/, assets/glyph/, or *.svg here.
 # A pattern like "icons/" also excludes assets/icons/ and causes empty
 # icon packs on pub.dev (macOS, iOS, Android, web, Windows, Linux).
 
@@ -9,5 +9,10 @@ packages/
 .fvm/
 .vscode/
 .github/
+build/
+.dart_tool/
+dist/
+src/
+scripts/
 tool/figma_icon_manifest.json
 tool/download_figma_icons.ps1

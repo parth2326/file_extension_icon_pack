@@ -64,10 +64,20 @@ APIs use bundled SVG assets and `flutter_svg` only. Check programmatically with 
 
 ```yaml
 dependencies:
-  file_extension_icon_pack: ^1.0.5
+  file_extension_icon_pack: ^1.0.2
 ```
 
-> **pub.dev:** Use **1.0.5 or newer**. Older versions (before proper asset bundling) may install with an empty `assets/icons/` folder and show missing icons on macOS and other platforms.
+> **pub.dev:** Use **1.0.2 or newer**. **1.0.0** may have shipped without SVG assets in the pub cache.
+
+## Example
+
+See the [`example/`](example/) app (standard vs glyph icons):
+
+```bash
+cd example
+flutter pub get
+flutter run
+```
 
 > Repository: [github.com/parth2326/file_extension_icon_pack](https://github.com/parth2326/file_extension_icon_pack). For local development, use `path` or `git` until the package is on pub.dev.
 
