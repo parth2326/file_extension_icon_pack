@@ -43,6 +43,7 @@ void main() {
 
   _checkIgnoreFile('.pubignore', errors);
   _checkIgnoreFile('.gitignore', errors);
+  _checkLibSrcShips(errors);
 
   if (errors.isNotEmpty) {
     stderr.writeln('Pub asset verification FAILED:');
@@ -77,12 +78,33 @@ void _checkIgnoreFile(String path, List<String> errors) {
   final file = File(path);
   if (!file.existsSync()) return;
 
-  const sample = 'assets/icons/pdf.svg';
+  const assetSample = 'assets/icons/pdf.svg';
+  const libSrcSample = 'lib/src/file_ext_icon.dart';
   for (final raw in file.readAsLinesSync()) {
     final line = raw.trim();
     if (line.isEmpty || line.startsWith('#')) continue;
-    if (_patternWouldExcludePackageIcons(line, sample)) {
-      errors.add('$path contains "$line" which can exclude $sample from pub publish.');
+    if (_patternWouldExcludePackageIcons(line, assetSample)) {
+      errors.add(
+        '$path contains "$line" which can exclude $assetSample from pub publish.',
+      );
+    }
+    if (_patternWouldExcludeLibSrc(line, libSrcSample)) {
+      errors.add(
+        '$path contains "$line" which can exclude $libSrcSample from pub publish.',
+      );
+    }
+  }
+}
+
+void _checkLibSrcShips(List<String> errors) {
+  const critical = [
+    'lib/src/file_ext_icon.dart',
+    'lib/src/file_ext_icons_base.dart',
+    'lib/src/extension_map.dart',
+  ];
+  for (final path in critical) {
+    if (!File(path).existsSync()) {
+      errors.add('Missing required library file $path');
     }
   }
 }
@@ -100,6 +122,17 @@ bool _patternWouldExcludePackageIcons(String pattern, String assetPath) {
     return assetPath.endsWith('.svg');
   }
   if (p == '/icons/' || p == '/icons') {
+    return false;
+  }
+  return false;
+}
+
+bool _patternWouldExcludeLibSrc(String pattern, String libPath) {
+  final p = pattern.replaceAll(r'\', '/');
+  if (p == 'src' || p == 'src/' || p == '**/src' || p == '**/src/**') {
+    return libPath.contains('/src/');
+  }
+  if (p == '/src/' || p == '/src') {
     return false;
   }
   return false;

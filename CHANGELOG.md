@@ -1,3 +1,8 @@
+## 1.0.4
+
+- **Fix pub.dev score regression in 1.0.3:** `.pubignore` no longer uses `src/`, which accidentally omitted `lib/src/` from the published package (0 platform points, broken analysis). Use `/src/` for legacy root folder only.
+- `tool/verify_pub_publish_assets.dart` fails if ignore rules would drop `lib/src/`.
+
 ## 1.0.3
 
 - Add an `example/` app that shows the standard icons next to the glyph icons.

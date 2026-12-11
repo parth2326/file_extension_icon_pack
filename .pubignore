@@ -1,6 +1,9 @@
 # Files excluded from the pub.dev tarball only (not from Git).
 #
 # IMPORTANT: Never add icons/, assets/, assets/icons/, assets/glyph/, or *.svg here.
+# Never add bare "src/" — it strips lib/src/ from the package (breaks pub score + runtime).
+# Use "/src/" only for a legacy folder at the package root, not lib/src/.
+#
 # A pattern like "icons/" also excludes assets/icons/ and causes empty
 # icon packs on pub.dev (macOS, iOS, Android, web, Windows, Linux).
 
@@ -12,7 +15,7 @@ packages/
 build/
 .dart_tool/
 dist/
-src/
+/src/
 scripts/
 tool/figma_icon_manifest.json
 tool/download_figma_icons.ps1

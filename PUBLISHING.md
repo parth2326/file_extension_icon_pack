@@ -31,7 +31,9 @@ flutter pub publish --dry-run
 In the dry-run listing, you must see many files under `assets/icons/*.svg` (124+).  
 Never add `icons/`, `assets/`, or `*.svg` to `.pubignore` (that pattern also matches `assets/icons/`).
 
-Consumers should use **1.0.2+** on pub.dev; **1.0.0** may have shipped without SVG assets.
+Consumers should use **1.0.4+** on pub.dev. **Do not use 1.0.3** — bare `src/` in `.pubignore` dropped `lib/src/`. **1.0.0** may have shipped without SVG assets.
+
+Never add `src/` to `.pubignore` (use `/src/` for a legacy root folder only).
 
 Target **160/160** pub points: `CHANGELOG.md` must match `version:` in `pubspec.yaml`, include an `example/` package, and keep `build/` out of the tarball (see `.pubignore`).
 
@@ -51,7 +53,7 @@ Bump `version` in `pubspec.yaml` and update `CHANGELOG.md` for each release afte
 
 ```yaml
 dependencies:
-  file_extension_icon_pack: ^1.0.2
+  file_extension_icon_pack: ^1.0.4
 ```
 
 ```dart

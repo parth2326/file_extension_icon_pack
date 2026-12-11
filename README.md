@@ -64,10 +64,10 @@ APIs use bundled SVG assets and `flutter_svg` only. Check programmatically with 
 
 ```yaml
 dependencies:
-  file_extension_icon_pack: ^1.0.2
+  file_extension_icon_pack: ^1.0.4
 ```
 
-> **pub.dev:** Use **1.0.2 or newer**. **1.0.0** may have shipped without SVG assets in the pub cache.
+> **pub.dev:** Use **1.0.4 or newer**. Avoid **1.0.3** (broken publish: `lib/src/` was missing). **1.0.0** may have empty `assets/icons/` in the cache.
 
 ## Example
 
